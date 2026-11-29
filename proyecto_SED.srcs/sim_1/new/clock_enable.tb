@@ -1,0 +1,65 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_clock_enable is
+end tb_clock_enable;
+
+architecture tb of tb_clock_enable is
+
+    component clock_enable
+        generic (DIV : positive := 4);
+        port (
+            CLK   : in  std_logic;
+            RESET : in  std_logic;
+            TICK  : out std_logic
+        );
+    end component;
+
+    signal CLK   : std_logic;
+    signal RESET : std_logic;
+    signal TICK  : std_logic;
+
+    constant TbPeriod : time := 10 ns;   -- 100 MHz
+    signal TbClock    : std_logic := '0';
+    signal TbSimEnded : std_logic := '0';
+
+begin
+
+    dut : clock_enable
+    generic map (DIV => 4)
+    port map (CLK   => CLK,
+              RESET => RESET,
+              TICK  => TICK);
+
+    -- Generacion del reloj
+    TbClock <= not TbClock after TbPeriod/2 when TbSimEnded /= '1' else '0';
+
+    CLK <= TbClock;
+
+    stimuli : process
+    begin
+        -- Reset (activo a '0')
+        RESET <= '0';
+        wait for 100 ns;
+        RESET <= '1';
+
+        -- Dejamos correr 20 ciclos de TICK (DIV=4 -> 80 ciclos de reloj)
+        wait for 80 * TbPeriod;
+
+        -- Reset asincrono en mitad de la cuenta
+        RESET <= '0';
+        wait for 2 * TbPeriod;
+        RESET <= '1';
+        wait for 20 * TbPeriod;
+
+        -- Parar el reloj y terminar la simulacion
+        TbSimEnded <= '1';
+        wait;
+    end process;
+
+end tb;
+
+configuration cfg_tb_clock_enable of tb_clock_enable is
+    for tb
+    end for;
+end cfg_tb_clock_enable;
