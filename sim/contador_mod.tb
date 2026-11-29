@@ -1,0 +1,88 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_contador_mod is
+end tb_contador_mod;
+
+architecture tb of tb_contador_mod is
+
+    component contador_mod
+        generic (
+            MODULE : positive := 8;
+            WIDTH  : positive := 3
+        );
+        port (
+            CLK   : in  std_logic;
+            RESET : in  std_logic;
+            EN    : in  std_logic;
+            Q     : out std_logic_vector(WIDTH-1 downto 0);
+            WRAP  : out std_logic
+        );
+    end component;
+
+    signal CLK   : std_logic;
+    signal RESET : std_logic;
+    signal EN    : std_logic;
+    signal Q     : std_logic_vector(2 downto 0);
+    signal WRAP  : std_logic;
+
+    constant TbPeriod : time := 10 ns;   -- 100 MHz
+    signal TbClock    : std_logic := '0';
+    signal TbSimEnded : std_logic := '0';
+
+begin
+
+    dut : contador_mod
+    generic map (MODULE => 5, WIDTH => 3)
+    port map (CLK   => CLK,
+              RESET => RESET,
+              EN    => EN,
+              Q     => Q,
+              WRAP  => WRAP);
+
+    -- Generacion del reloj
+    TbClock <= not TbClock after TbPeriod/2 when TbSimEnded /= '1' else '0';
+
+    CLK <= TbClock;
+
+    stimuli : process
+    begin
+        -- Inicializacion
+        EN <= '0';
+
+        -- Reset (activo a '0')
+        RESET <= '0';
+        wait for 100 ns;
+        RESET <= '1';
+        wait for 50 ns;
+
+ -- Con EN='1' cuenta 0,1,2,3,4,0,1,...
+        EN <= '1';
+        wait for 13 * TbPeriod;
+
+        -- Pausa: Q se mantiene
+        EN <= '0';
+        wait for 5 * TbPeriod;
+
+        -- Sigue contando
+        EN <= '1';
+        wait for 5 * TbPeriod;
+
+        -- Reset asincrono en mitad de la cuenta
+        RESET <= '0';
+        wait for 2 * TbPeriod;
+        RESET <= '1';
+        wait for 10 * TbPeriod;
+
+        -- Parar el reloj y terminar la simulacion
+        TbSimEnded <= '1';
+        wait;
+    end process;
+
+end tb;
+
+-- Bloque de configuracion que piden algunos simuladores
+configuration cfg_tb_contador_mod of tb_contador_mod is
+    for tb
+    end for;
+end cfg_tb_contador_mod;
