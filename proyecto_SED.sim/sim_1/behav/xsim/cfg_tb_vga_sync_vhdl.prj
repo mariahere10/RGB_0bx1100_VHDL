@@ -1,9 +1,0 @@
-# compile vhdl design source files
-vhdl xil_defaultlib  \
-"../../../../proyecto_SED.srcs/sources_1/new/clock_enable.vhd" \
-"../../../../proyecto_SED.srcs/sources_1/new/contador_mod.vhd" \
-"../../../../proyecto_SED.srcs/sources_1/new/vga_sync.vhd" \
-"../../../../proyecto_SED.srcs/sim_1/new/vga_sync.tb" \
-
-# Do not sort compile order
-nosort
