@@ -11,7 +11,7 @@ Proyecto de Sistemas Electrónicos Digitales, UPM (ETSIDI), curso 2026-2027.
 
 ## Materiales
 
-- Placa FPGA Nexys 7
+- Placa FPGA Nexys DDR
 - Monitor de ordenador
 - Cable VGA
 
