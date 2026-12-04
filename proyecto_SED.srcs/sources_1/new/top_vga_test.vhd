@@ -67,6 +67,22 @@ architecture struct of top_vga_test is
             pulso : out std_logic
         );
     end component;
+    
+    component calc_error is
+    port (
+        ORIG  : in  std_logic_vector(11 downto 0);
+        USER  : in  std_logic_vector(11 downto 0);
+        ERROR : out std_logic_vector(5 downto 0)
+    );
+end component;
+
+component rom_porcentaje is
+    port (
+        ERROR   : in  std_logic_vector(5 downto 0);
+        PCT_BCD : out std_logic_vector(15 downto 0);
+        PCT_INT : out std_logic_vector(6 downto 0)
+    );
+end component;
 
     signal tick_pix : std_logic;
     signal von      : std_logic;
@@ -75,6 +91,12 @@ architecture struct of top_vga_test is
 
     signal btnc_s, btnc_a, btnc_p : std_logic;
     signal invertir : std_logic := '0';
+    
+    signal col_orig_s : std_logic_vector(11 downto 0); 
+signal col_user_s : std_logic_vector(11 downto 0); 
+signal error_s    : std_logic_vector(5 downto 0); 
+signal pct_bcd_s  : std_logic_vector(15 downto 0); 
+signal pct_int_s  : std_logic_vector(6 downto 0);
 
 begin
 
@@ -103,6 +125,12 @@ begin
 
     u_edge : edge_detector
         port map (clk => CLK100MHZ, rst_n => CPU_RESETN, din => btnc_a, pulso => btnc_p);
+        
+    U_CALC_ERROR : calc_error
+        port map (ORIG  => col_orig_s, USER  => col_user_s, ERROR => error_s);
+
+    U_ROM_PCT : rom_porcentaje
+        port map (ERROR   => error_s,PCT_BCD => pct_bcd_s,PCT_INT => pct_int_s);
 
     -- Cada pulso de BTNC alterna "invertir"
     process (CLK100MHZ, CPU_RESETN)

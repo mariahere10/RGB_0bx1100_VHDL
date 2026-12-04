@@ -1,0 +1,88 @@
+#-----------------------------------------------------------
+# Vivado v2025.1 (64-bit)
+# SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+# IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+# SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+# Start of session at: Fri Dec  4 16:31:05 2026
+# Process ID         : 20612
+# Current directory  : C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL
+# Command line       : vivado.exe -gui_launcher_event rodinguilauncherevent2856 C:\Users\ferna\Desktop\RGB_0bx1100\RGB_0bx1100_VHDL\proyecto_SED.xpr
+# Log file           : C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/vivado.log
+# Journal file       : C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL\vivado.jou
+# Running On         : Samsung-Book-4
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-1355U
+# CPU Frequency      : 2611 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 12
+# Host memory        : 16847 MB
+# Swap memory        : 1073 MB
+# Total Virtual      : 17921 MB
+# Available Virtual  : 7440 MB
+#-----------------------------------------------------------
+start_gui
+open_project C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.xpr
+update_compile_order -fileset sources_1
+add_files -norecurse {C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/antirrebote.vhd C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/edge_detector.vhd}
+update_compile_order -fileset sources_1
+add_files -norecurse C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/sincronizador.vhd
+update_compile_order -fileset sources_1
+close [ open C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/abs_diff.vhd w ]
+add_files C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/abs_diff.vhd
+update_compile_order -fileset sources_1
+close [ open C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/calc_error.vhd w ]
+add_files C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/calc_error.vhd
+update_compile_order -fileset sources_1
+close [ open C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/rom_porcentaje.vhd w ]
+add_files C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sources_1/new/rom_porcentaje.vhd
+update_compile_order -fileset sources_1
+update_compile_order -fileset sources_1
+set_property SOURCE_SET sources_1 [get_filesets sim_1]
+close [ open C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sim_1/new/tb_calc_error.vhd w ]
+add_files -fileset sim_1 C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sim_1/new/tb_calc_error.vhd
+close [ open C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sim_1/new/tb_rom_porcentaje.vhd w ]
+add_files -fileset sim_1 C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.srcs/sim_1/new/tb_rom_porcentaje.vhd
+update_compile_order -fileset sim_1
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top calc_error_tb [get_filesets sim_1]
+set_property top_lib xil_defaultlib [get_filesets sim_1]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+update_compile_order -fileset sim_1
+launch_simulation
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top top_vga_test [get_filesets sim_1]
+set_property top_lib xil_defaultlib [get_filesets sim_1]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+update_compile_order -fileset sim_1
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top calc_error_tb [get_filesets sim_1]
+set_property top_lib xil_defaultlib [get_filesets sim_1]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+update_compile_order -fileset sim_1
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top calc_error [current_fileset]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+launch_simulation
+update_compile_order -fileset sources_1
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top top_vga_test [current_fileset]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+# Disabling source management mode.  This is to allow the top design properties to be set without GUI intervention.
+set_property source_mgmt_mode None [current_project]
+set_property top top_vga_test [get_filesets sim_1]
+set_property top_lib xil_defaultlib [get_filesets sim_1]
+# Re-enabling previously disabled source management mode.
+set_property source_mgmt_mode All [current_project]
+update_compile_order -fileset sources_1
+update_compile_order -fileset sim_1
