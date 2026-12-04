@@ -5,7 +5,8 @@ use IEEE.NUMERIC_STD.ALL;
 entity top_vga_test is
     port (
         CLK100MHZ  : in  std_logic;
-        CPU_RESETN : in  std_logic; -- activo a cero                      
+        CPU_RESETN : in  std_logic; -- activo a cero
+        BTNC       : in  std_logic;
         VGA_R      : out std_logic_vector(3 downto 0);
         VGA_G      : out std_logic_vector(3 downto 0);
         VGA_B      : out std_logic_vector(3 downto 0);
@@ -39,10 +40,41 @@ architecture struct of top_vga_test is
         );
     end component;
 
+    component sincronizador
+        port (
+            clk     : in  std_logic;
+            rst_n   : in  std_logic;
+            btn_in  : in  std_logic;
+            btn_out : out std_logic
+        );
+    end component;
+
+    component antirrebote
+        generic (N : natural := 1_000_000);
+        port (
+            clk     : in  std_logic;
+            rst_n   : in  std_logic;
+            btn_in  : in  std_logic;
+            btn_out : out std_logic
+        );
+    end component;
+
+    component edge_detector
+        port (
+            clk   : in  std_logic;
+            rst_n : in  std_logic;
+            din   : in  std_logic;
+            pulso : out std_logic
+        );
+    end component;
+
     signal tick_pix : std_logic;
     signal von      : std_logic;
     signal vx, vy   : std_logic_vector(9 downto 0);
     signal rgb      : std_logic_vector(11 downto 0);
+
+    signal btnc_s, btnc_a, btnc_p : std_logic;
+    signal invertir : std_logic := '0';
 
 begin
 
@@ -62,6 +94,28 @@ begin
                   X        => vx,
                   Y        => vy);
 
+    -- Cadena del botón: sincronizador -> antirrebote -> detector de flanco
+    u_sync : sincronizador
+        port map (clk => CLK100MHZ, rst_n => CPU_RESETN, btn_in => BTNC,   btn_out => btnc_s);
+
+    u_ar : antirrebote
+        port map (clk => CLK100MHZ, rst_n => CPU_RESETN, btn_in => btnc_s, btn_out => btnc_a);
+
+    u_edge : edge_detector
+        port map (clk => CLK100MHZ, rst_n => CPU_RESETN, din => btnc_a, pulso => btnc_p);
+
+    -- Cada pulso de BTNC alterna "invertir"
+    process (CLK100MHZ, CPU_RESETN)
+    begin
+        if CPU_RESETN = '0' then
+            invertir <= '0';
+        elsif rising_edge(CLK100MHZ) then
+            if btnc_p = '1' then
+                invertir <= not invertir;
+            end if;
+        end if;
+    end process;
+
     -- Barras de color según la columna
     process (vx)
         variable xi : natural range 0 to 1023;
@@ -78,9 +132,12 @@ begin
         end if;
     end process;
 
-    -- Negro fuera de la zona visible
-    VGA_R <= rgb(11 downto 8) when von = '1' else "0000";
-    VGA_G <= rgb(7 downto 4)  when von = '1' else "0000";
-    VGA_B <= rgb(3 downto 0)  when von = '1' else "0000";
+    -- Negro fuera de la zona visible; colores invertidos si invertir = '1'
+    VGA_R <= "0000" when von = '0' else
+             rgb(11 downto 8) when invertir = '0' else not rgb(11 downto 8);
+    VGA_G <= "0000" when von = '0' else
+             rgb(7 downto 4)  when invertir = '0' else not rgb(7 downto 4);
+    VGA_B <= "0000" when von = '0' else
+             rgb(3 downto 0)  when invertir = '0' else not rgb(3 downto 0);
 
 end architecture;
