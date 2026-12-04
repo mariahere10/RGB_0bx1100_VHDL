@@ -84,3 +84,4 @@
 !*.elf
 !*.bmm
 !*.xmp
+-e "\n*.jou\n*.log\n*.str\ndfx_runtime.txt\n*.sim/\n*.ip_user_files/\n*.cache/\n*.runs/" 
