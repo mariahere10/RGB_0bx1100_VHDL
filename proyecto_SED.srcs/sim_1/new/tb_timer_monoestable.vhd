@@ -194,4 +194,3 @@ configuration cfg_tb_timer_monoestable of tb_timer_monoestable is
     for tb
     end for;
 end cfg_tb_timer_monoestable;
-end Behavioral;
