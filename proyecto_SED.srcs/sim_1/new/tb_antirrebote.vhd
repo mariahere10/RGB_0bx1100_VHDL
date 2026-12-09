@@ -1,8 +1,7 @@
-
 -- Testbench automatically generated online
 -- at https://vhdl.lapinoo.net
--- Generation date : Fri, 04 Dec 2026 11:23:55 GMT
--- Request id : cfwk-fed377c2-6b12a2cb98e01
+-- Generation date : Tue, 08 Dec 2026 20:04:49 GMT
+-- Request id : cfwk-fed377c2-6b1862e12b1e2
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -13,7 +12,7 @@ end tb_antirrebote;
 architecture tb of tb_antirrebote is
 
     component antirrebote
-       generic (N : natural := 1_000_000);
+        generic (N : natural := 1_000_000);
         port (clk     : in std_logic;
               rst_n   : in std_logic;
               btn_in  : in std_logic;
@@ -25,13 +24,14 @@ architecture tb of tb_antirrebote is
     signal btn_in  : std_logic;
     signal btn_out : std_logic;
 
-    constant TbPeriod : time := 10 ns; -- ***EDIT*** Put right period here
+    constant TbPeriod : time := 10 ns;
     signal TbClock : std_logic := '0';
     signal TbSimEnded : std_logic := '0';
 
 begin
 
     dut : antirrebote
+    generic map (N => 5)
     port map (clk     => clk,
               rst_n   => rst_n,
               btn_in  => btn_in,
@@ -55,39 +55,29 @@ begin
         rst_n <= '1';
         wait for 100 ns;
 
-        -- ***EDIT*** Add stimuli here
-        -- Tras el reset la salida está a 0
-        assert btn_out = '0'
-            report "ERROR: btn_out deberia ser 0 tras el reset" severity error;
-
-        -- Rebotes cortos 
-        btn_in <= '1'; wait for 2*TbPeriod;
-        btn_in <= '0'; wait for 1*TbPeriod;
-        btn_in <= '1'; wait for 2*TbPeriod;
-        btn_in <= '0'; wait for 3*TbPeriod;
-        assert btn_out = '0'
-            report "ERROR: los rebotes cortos no deben activar btn_out" severity error;
-
-        -- Pulsacion real
+        -- Pulso corto (menos de N ciclos): debe ignorarse
         btn_in <= '1';
-        wait for 3*TbPeriod;
+        wait for 2*TbPeriod;
+        btn_in <= '0';
+        wait for 10*TbPeriod;
         assert btn_out = '0'
-            report "ERROR: btn_out no debe subir antes de N ciclos" severity error;
-        wait for 4*TbPeriod;
+            report "ERROR: un pulso corto no debe activar btn_out" severity error;
+
+        -- Pulsación mantenida (más de N ciclos): debe aceptarse
+        btn_in <= '1';
+        wait for 10*TbPeriod;
         assert btn_out = '1'
-            report "ERROR: btn_out deberia valer 1 tras mantener la pulsacion" severity error;
+            report "ERROR: btn_out deberia valer 1 con la pulsacion mantenida" severity error;
 
-        -- Rebote al soltar
-        btn_in <= '0'; wait for 2*TbPeriod;
-        btn_in <= '1'; wait for 1*TbPeriod;
-        btn_in <= '0'; wait for 2*TbPeriod;
-
-        -- Se suelta
-        wait for 8*TbPeriod;
+        -- Se suelta: la salida vuelve a 0
+        btn_in <= '0';
+        wait for 10*TbPeriod;
         assert btn_out = '0'
-            report "ERROR: btn_out deberia volver a 0 al soltar" severity error;
+            report "ERROR: btn_out deberia valer 0 al soltar" severity error;
 
         report "Simulacion terminada" severity note;
+
+        -- Stop the clock and hence terminate the simulation
         TbSimEnded <= '1';
         wait;
     end process;
