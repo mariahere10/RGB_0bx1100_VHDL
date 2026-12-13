@@ -4,7 +4,7 @@
 <!-- Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.                   -->
 <!-- Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.   -->
 
-<Project Product="Vivado" Version="7" Minor="70" Path="C:/Users/ferna/Desktop/RGB_0bx1100/RGB_0bx1100_VHDL/proyecto_SED.xpr">
+<Project Product="Vivado" Version="7" Minor="70" Path="C:/Users/Arturo/Documents/GitHub/RGB_0bx1100_VHDL/proyecto_SED.xpr">
   <DefaultLaunch Dir="$PRUNDIR"/>
   <Configuration>
     <Option Name="Id" Val="fc618db91fef484992f034ad430f5896"/>
@@ -168,7 +168,7 @@
       <Filter Type="Constrs"/>
       <File Path="$PSRCDIR/constrs_1/imports/VIVADO/Nexys-4-DDR-Master.xdc">
         <FileInfo>
-          <Attr Name="ImportPath" Val="$PPRDIR/../../../Documents/VIVADO/Nexys-4-DDR-Master.xdc"/>
+          <Attr Name="ImportPath" Val="$PPRDIR/../../VIVADO/Nexys-4-DDR-Master.xdc"/>
           <Attr Name="ImportTime" Val="1790014650"/>
           <Attr Name="UsedIn" Val="synthesis"/>
           <Attr Name="UsedIn" Val="implementation"/>
@@ -195,13 +195,6 @@
         </FileInfo>
       </File>
       <File Path="$PSRCDIR/sim_1/new/contador_mod.tb">
-        <FileInfo SFType="VHDL">
-          <Attr Name="AutoDisabled" Val="1"/>
-          <Attr Name="UsedIn" Val="synthesis"/>
-          <Attr Name="UsedIn" Val="simulation"/>
-        </FileInfo>
-      </File>
-      <File Path="$PSRCDIR/sim_1/new/vga_sync.tb">
         <FileInfo SFType="VHDL">
           <Attr Name="AutoDisabled" Val="1"/>
           <Attr Name="UsedIn" Val="synthesis"/>
