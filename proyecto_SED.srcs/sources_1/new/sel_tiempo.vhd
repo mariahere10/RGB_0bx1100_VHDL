@@ -34,7 +34,7 @@ use IEEE.NUMERIC_STD.ALL;
 
 entity sel_tiempo is
     generic(
-        T_SHOW : natural := 30; -- 3,0 segundos (30 decimas) por defecto
+        T_SHOW : natural := 50; -- 3,0 segundos (30 decimas) por defecto
         T_GUESS : natural := 100 -- 10,0 segundos (100 decimas) en dificultad normal
     );
     Port ( TIMER_SEL : in STD_LOGIC;
@@ -51,8 +51,8 @@ begin
         if TIMER_SEL = '0' then
             -- Fase SHOW: tiempo para memorizar el color
             case DIF is
-                when "00"   => val_int <= 40;     -- Facil: 4,0 s
-                when "01"   => val_int <= T_SHOW; -- Normal: 3,0 s
+                when "00"   => val_int <= 100;     -- Facil: 10,0 s
+                when "01"   => val_int <= T_SHOW; -- Normal: 5,0 s
                 when "10"   => val_int <= 20;     -- Dificil: 2,0 s
                 when others => val_int <= 15;     -- Experto: 1,5 s
             end case;

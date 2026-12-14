@@ -113,11 +113,12 @@ begin
             when GUESS =>
                 PHASE     <= "10";
                 TIMER_SEL <= '1';
+                LATCH_USER <= '1';
                 
                 if (TIMER_DONE = '1' or START = '1') then
                     next_state <= CALC;
                 end if;
-
+                
             when CALC =>
                 PHASE      <= "11";
                 LATCH_USER <= '1'; 

@@ -1,0 +1,123 @@
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity tb_vga_sync is
+end tb_vga_sync;
+
+architecture tb of tb_vga_sync is
+
+    component clock_enable
+        generic (DIV : positive := 4);
+        port (CLK : in std_logic; RESET : in std_logic; TICK : out std_logic);
+    end component;
+
+    component vga_sync
+        port (
+            CLK      : in  std_logic;
+            RESET    : in  std_logic;
+            CE_PIXEL : in  std_logic;
+            HS       : out std_logic;
+            VS       : out std_logic;
+            VIDEO_ON : out std_logic;
+            X        : out std_logic_vector(9 downto 0);
+            Y        : out std_logic_vector(9 downto 0)
+        );
+    end component;
+
+    signal CLK      : std_logic;
+    signal RESET    : std_logic;
+    signal CE_PIXEL : std_logic;
+    signal HS       : std_logic;
+    signal VS       : std_logic;
+    signal VIDEO_ON : std_logic;
+    signal X        : std_logic_vector(9 downto 0);
+    signal Y        : std_logic_vector(9 downto 0);
+
+    constant TbPeriod : time := 10 ns;   -- 100 MHz
+    signal TbClock    : std_logic := '0';
+    signal TbSimEnded : std_logic := '0';
+
+begin
+
+    u_ce : clock_enable
+    generic map (DIV => 4)
+    port map (CLK => CLK, RESET => RESET, TICK => CE_PIXEL);
+
+    dut : vga_sync
+    port map (CLK      => CLK,
+              RESET    => RESET,
+              CE_PIXEL => CE_PIXEL,
+              HS       => HS,
+              VS       => VS,
+              VIDEO_ON => VIDEO_ON,
+              X        => X,
+              Y        => Y);
+
+    -- Generacion del reloj
+    TbClock <= not TbClock after TbPeriod/2 when TbSimEnded /= '1' else '0';
+    CLK <= TbClock;
+
+    stimuli : process
+    begin
+        RESET <= '0';
+        wait for 100 ns;
+        RESET <= '1';
+
+        -- Dos imagenes completas y un poco mas
+        wait for 40 ms;
+
+        TbSimEnded <= '1';
+        report "Simulacion terminada: si no hay errores arriba, vga_sync OK";
+        wait;
+    end process;
+
+    -- HS: periodo 32 us (800 px), pulso 3,84 us (96 px)
+    check_hs : process
+        variable t0    : time;
+        variable first : boolean := true;
+    begin
+        wait until RESET = '1';
+        loop
+            wait until falling_edge(HS);
+            if not first then
+                assert (now - t0) = 32 us
+                    report "Periodo de HS incorrecto: " & time'image(now - t0)
+                    severity error;
+            end if;
+            first := false;
+            t0 := now;
+            wait until rising_edge(HS);
+            assert (now - t0) = 3840 ns
+                report "Ancho de HS incorrecto: " & time'image(now - t0)
+                severity error;
+        end loop;
+    end process;
+
+    -- VS: periodo 525 lineas = 16,8 ms, pulso 2 lineas = 64 us
+    check_vs : process
+        variable t0    : time;
+        variable first : boolean := true;
+    begin
+        wait until RESET = '1';
+        loop
+            wait until falling_edge(VS);
+            if not first then
+                assert (now - t0) = 16800 us
+                    report "Periodo de VS incorrecto: " & time'image(now - t0)
+                    severity error;
+            end if;
+            first := false;
+            t0 := now;
+            wait until rising_edge(VS);
+            assert (now - t0) = 64 us
+                report "Ancho de VS incorrecto: " & time'image(now - t0)
+                severity error;
+        end loop;
+    end process;
+
+end tb;
+
+configuration cfg_tb_vga_sync of tb_vga_sync is
+    for tb
+    end for;
+end cfg_tb_vga_sync;
