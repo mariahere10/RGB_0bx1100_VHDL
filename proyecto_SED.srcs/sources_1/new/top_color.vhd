@@ -153,6 +153,7 @@ architecture Structural of top_color is
               BLINK    : in  std_logic;
               COL_ORIG : in  std_logic_vector(11 downto 0);
               COL_USER : in  std_logic_vector(11 downto 0);
+              SW_LIVE  : in  std_logic_vector(11 downto 0);
               TIME_BAR : in  std_logic_vector(7 downto 0);
               PCT_INT  : in  std_logic_vector(6 downto 0);
               R        : out std_logic_vector(3 downto 0);
@@ -361,6 +362,7 @@ begin
                   BLINK    => blink,
                   COL_ORIG => col_orig,
                   COL_USER => col_user,
+                  SW_LIVE  => sw_sync(11 downto 0),
                   TIME_BAR => time_rem,
                   PCT_INT  => pct_int,
                   R        => VGA_R,
