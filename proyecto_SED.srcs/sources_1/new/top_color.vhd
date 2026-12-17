@@ -154,6 +154,7 @@ architecture Structural of top_color is
               COL_ORIG : in  std_logic_vector(11 downto 0);
               COL_USER : in  std_logic_vector(11 downto 0);
               SW_LIVE  : in  std_logic_vector(11 downto 0);
+              SW_NIVEL : in  std_logic_vector(1 downto 0);
               TIME_BAR : in  std_logic_vector(7 downto 0);
               PCT_INT  : in  std_logic_vector(6 downto 0);
               R        : out std_logic_vector(3 downto 0);
@@ -200,6 +201,7 @@ architecture Structural of top_color is
     signal btn_clean : std_logic;                      -- BTNC sin rebotes
     signal btn_pulse : std_logic;                      -- pulso de 1 ciclo
     signal sw_sync   : std_logic_vector(15 downto 0);  -- switches sincronizados
+    signal dif       : std_logic_vector(1 downto 0);   -- nivel elegido (0 a 3)
 
     -- FSM y tiempo
     signal phase       : std_logic_vector(1 downto 0);
@@ -237,6 +239,13 @@ architecture Structural of top_color is
     signal dp_bus      : std_logic_vector(7 downto 0);
 
 begin
+
+    -- Nivel de dificultad con 4 switches: SW15 = nivel 1, SW14 = 2, SW13 = 3, SW12 = 4
+    -- Si hay varios subidos gana el de nivel más alto; si no hay ninguno, nivel 1
+    dif <= "11" when sw_sync(12) = '1' else
+           "10" when sw_sync(13) = '1' else
+           "01" when sw_sync(14) = '1' else
+           "00";
 
     ---------------------------------------------------------------------
     -- 1. HABILITACIONES DE RELOJ
@@ -300,7 +309,7 @@ begin
                      T_SHOW_3 => T_SHOW3,
                      T_GUESS  => T_GUESS)
         port map (TIMER_SEL => timer_sel,
-                  DIF       => sw_sync(13 downto 12),
+                  DIF       => dif,
                   LOAD_VAL  => t_load);
 
     U_TIMER : timer_monoestable
@@ -363,6 +372,7 @@ begin
                   COL_ORIG => col_orig,
                   COL_USER => col_user,
                   SW_LIVE  => sw_sync(11 downto 0),
+                  SW_NIVEL => dif,
                   TIME_BAR => time_rem,
                   PCT_INT  => pct_int,
                   R        => VGA_R,

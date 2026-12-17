@@ -11,6 +11,7 @@ entity pixel_gen is
          COL_ORIG : in  std_logic_vector(11 downto 0);  -- color respuesta
          COL_USER : in  std_logic_vector(11 downto 0);  -- color del jugador
          SW_LIVE  : in  std_logic_vector(11 downto 0);  -- switches SW[11:0] sincronizados
+         SW_NIVEL : in  std_logic_vector(1 downto 0);   -- nivel elegido (0 a 3), lo calcula top_color
          TIME_BAR : in  std_logic_vector(7 downto 0);   -- tiempo restante (décimas)
          PCT_INT  : in  std_logic_vector(6 downto 0);   -- porcentaje (0 a 100)
          R        : out std_logic_vector(3 downto 0);
@@ -42,8 +43,8 @@ architecture Behavioral of pixel_gen is
   -- Cada carácter es una matriz de 8x8 dibujada con píxeles de 2x2 (16x16 en pantalla)
 
   type glyph_t is array (0 to 7) of std_logic_vector(7 downto 0);
-  type font_t  is array (0 to 9) of glyph_t;
-  -- Índices: 0 = '0', 1 = '1', 2 = 'R', 3 = 'G', 4 = 'B', 5 = 'E', 6 = 'M', 7 = 'P', 8 = 'Z', 9 = 'A'
+  type font_t  is array (0 to 16) of glyph_t;
+  -- Índices: 0 = '0', 1 = '1', 2 = 'R', 3 = 'G', 4 = 'B', 5 = 'E', 6 = 'M', 7 = 'P', 8 = 'Z', 9 = 'A', 10 = 'N', 11 = 'I', 12 = 'V', 13 = 'L', 14 = '2', 15 = '3', 16 = '4'
   constant FONT : font_t := (
     (x"3C", x"66", x"6E", x"76", x"66", x"66", x"3C", x"00"),   -- 0
     (x"18", x"38", x"18", x"18", x"18", x"18", x"7E", x"00"),   -- 1
@@ -54,7 +55,14 @@ architecture Behavioral of pixel_gen is
     (x"63", x"77", x"7F", x"6B", x"63", x"63", x"63", x"00"),   -- M
     (x"7C", x"66", x"66", x"7C", x"60", x"60", x"60", x"00"),   -- P
     (x"7E", x"06", x"0C", x"18", x"30", x"60", x"7E", x"00"),   -- Z
-    (x"18", x"3C", x"66", x"66", x"7E", x"66", x"66", x"00")    -- A
+    (x"18", x"3C", x"66", x"66", x"7E", x"66", x"66", x"00"),   -- A
+    (x"63", x"73", x"7B", x"7F", x"6F", x"67", x"63", x"00"),   -- N
+    (x"3C", x"18", x"18", x"18", x"18", x"18", x"3C", x"00"),   -- I
+    (x"66", x"66", x"66", x"66", x"66", x"3C", x"18", x"00"),   -- V
+    (x"60", x"60", x"60", x"60", x"60", x"60", x"7E", x"00"),   -- L
+    (x"3C", x"66", x"06", x"0C", x"18", x"30", x"7E", x"00"),   -- 2
+    (x"3C", x"66", x"06", x"1C", x"06", x"66", x"3C", x"00"),   -- 3
+    (x"0C", x"1C", x"3C", x"6C", x"7E", x"0C", x"0C", x"00")    -- 4
   );
 
   -- Texto de la pantalla de espera: E M P E Z A R (letras de 32x32 con pixeles de 4x4)
@@ -62,6 +70,17 @@ architecture Behavioral of pixel_gen is
   constant EMPEZAR : texto_t := (5, 6, 7, 5, 8, 9, 2);
   constant TXT_X0  : natural := 196;   -- columna donde empieza el texto (centrado)
   constant TXT_Y   : natural := 224;   -- fila donde empieza el texto
+
+  -- Indicador de dificultad en IDLE: texto N I V E L y debajo los números 1 2 3 4 (el elegido en blanco, los demás en gris)
+  type nivel_t is array (0 to 4) of natural;
+  constant NIVEL   : nivel_t := (10, 11, 12, 5, 13);
+  constant NIV_X0  : natural := 264;   -- columna donde empieza NIVEL (centrado)
+  constant NIV_Y   : natural := 330;   -- fila del texto NIVEL
+  constant NIVD_X0 : natural := 240;   -- columna del primer número (centrado)
+  constant NIVD_Y  : natural := 352;   -- fila de los números
+  type num_t is array (0 to 3) of natural;
+  constant NUM_NIV : num_t := (1, 14, 15, 16);   -- glifos de '1', '2', '3', '4'
+  -- Cada número va encima de su switch: SW15 = 1, SW14 = 2, SW13 = 3, SW12 = 4
 
 begin
 
@@ -85,7 +104,7 @@ begin
     generic map (X_MIN => 360, X_MAX => 519, Y_MIN => 100, Y_MAX => 259)
     port map (X => X, Y => Y, IN_REGION => in_d);
 
-  process (X, Y, VIDEO_ON, PHASE, BLINK, COL_ORIG, COL_USER, SW_LIVE, TIME_BAR, PCT_INT,
+  process (X, Y, VIDEO_ON, PHASE, BLINK, COL_ORIG, COL_USER, SW_LIVE, SW_NIVEL, TIME_BAR, PCT_INT,
            in_marco_e, in_marco_i, in_c, in_i, in_d)
     variable xi, yi, len : natural;
     variable gx, dx, ch  : natural;
@@ -115,6 +134,33 @@ begin
             -- (7 - (xi - dx) / 4) dice en qué columna (0 a 7)
             -- = '1' comprueba si ese punto de la letra está encendido
               rgb := x"FFF"; --Si el punto está encendido, pinta el píxel de blanco
+            end if;
+          end if;
+        end loop;
+
+        -- Indicador de dificultad: texto NIVEL (amarillo)
+        for k in 0 to 4 loop
+          dx := NIV_X0 + 24 * k;
+          if yi >= NIV_Y and yi < NIV_Y + 16 and
+             xi >= dx and xi < dx + 16 then
+            if FONT(NIVEL(k))((yi - NIV_Y) / 2)(7 - (xi - dx) / 2) = '1' then
+              rgb := x"FF0";
+            end if;
+          end if;
+        end loop;
+
+        -- Números 1 2 3 4 (uno por switch): el nivel elegido en blanco, los demás en gris
+        for k in 0 to 3 loop
+          dx := NIVD_X0 + 48 * k;
+          if yi >= NIVD_Y and yi < NIVD_Y + 16 and
+             xi >= dx and xi < dx + 16 then
+            if k = to_integer(unsigned(SW_NIVEL)) then
+              lc := x"FFF";                          -- elegido: blanco
+            else
+              lc := x"666";                          -- no elegido: gris
+            end if;
+            if FONT(NUM_NIV(k))((yi - NIVD_Y) / 2)(7 - (xi - dx) / 2) = '1' then
+              rgb := lc;
             end if;
           end if;
         end loop;
