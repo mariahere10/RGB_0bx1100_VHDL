@@ -23,8 +23,8 @@ architecture behavior of calc_error_tb is
     signal ORIG : std_logic_vector(11 downto 0) := (others => '0');
     signal USER : std_logic_vector(11 downto 0) := (others => '0');
 
-    -- Señales de salida
-    signal ERROR : std_logic_vector(5 downto 0);
+    -- Señal de salida (renombrada para no chocar con 'severity error')
+    signal ERROR_OUT : std_logic_vector(5 downto 0);
 
 begin
 
@@ -33,7 +33,7 @@ begin
         port map (
             ORIG  => ORIG,
             USER  => USER,
-            ERROR => ERROR
+            ERROR => ERROR_OUT
         );
 
     -- Proceso de estímulos
@@ -46,26 +46,26 @@ begin
         ORIG <= x"000";
         USER <= x"000";
         wait for 20 ns;
-        assert unsigned(ERROR) = 0
+        assert unsigned(ERROR_OUT) = 0
             report "ERROR en caso iguales (000 vs 000): se esperaba 0" severity error;
 
         ORIG <= x"C5E";
         USER <= x"C5E";
         wait for 20 ns;
-        assert unsigned(ERROR) = 0
+        assert unsigned(ERROR_OUT) = 0
             report "ERROR en caso iguales (C5E vs C5E): se esperaba 0" severity error;
 
         -- 2. Colores opuestos -> ERROR = 45
         ORIG <= x"FFF";
         USER <= x"000";
         wait for 20 ns;
-        assert unsigned(ERROR) = 45
+        assert unsigned(ERROR_OUT) = 45
             report "ERROR en caso opuestos (FFF vs 000): se esperaba 45" severity error;
 
         ORIG <= x"000";
         USER <= x"FFF";
         wait for 20 ns;
-        assert unsigned(ERROR) = 45
+        assert unsigned(ERROR_OUT) = 45
             report "ERROR en caso opuestos (000 vs FFF): se esperaba 45" severity error;
 
         -- 3. Ejemplo del documento: (12,5,14) vs (11,6,13) -> ERROR = 3
@@ -76,7 +76,7 @@ begin
                 std_logic_vector(to_unsigned(6, 4))  &
                 std_logic_vector(to_unsigned(13, 4));
         wait for 20 ns;
-        assert unsigned(ERROR) = 3
+        assert unsigned(ERROR_OUT) = 3
             report "ERROR en ejemplo del documento: se esperaba 3" severity error;
 
         -- 4. Barrido completo de E = 0 a 45
@@ -90,7 +90,7 @@ begin
             end if;
             USER <= x"000";
             wait for 10 ns;
-            assert unsigned(ERROR) = e
+            assert unsigned(ERROR_OUT) = e
                 report "ERROR en barrido para E = " & integer'image(e) severity error;
         end loop;
 
