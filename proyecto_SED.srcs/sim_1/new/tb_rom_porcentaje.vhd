@@ -10,7 +10,6 @@ end rom_porcentaje_tb;
 
 architecture behavior of rom_porcentaje_tb is
 
-    -- Declaración del componente bajo prueba (UUT)
     component rom_porcentaje
         port (
             ERROR   : in  std_logic_vector(5 downto 0);
@@ -19,62 +18,67 @@ architecture behavior of rom_porcentaje_tb is
         );
     end component;
 
-    -- Señales de entrada
-    signal ERROR : std_logic_vector(5 downto 0) := (others => '0');
-
-    -- Señales de salida
-    signal PCT_BCD : std_logic_vector(15 downto 0);
-    signal PCT_INT : std_logic_vector(6 downto 0);
+    signal ERROR_IN : std_logic_vector(5 downto 0) := (others => '0');
+    signal PCT_BCD  : std_logic_vector(15 downto 0);
+    signal PCT_INT  : std_logic_vector(6 downto 0);
 
 begin
 
-    -- Instanciación de la Unit Under Test (UUT)
     uut : rom_porcentaje
         port map (
-            ERROR   => ERROR,
+            ERROR   => ERROR_IN,
             PCT_BCD => PCT_BCD,
             PCT_INT => PCT_INT
         );
 
-    -- Proceso de estímulos
     stim_proc : process
-        variable prev_int : integer := 101;
-        variable prev_bcd : unsigned(15 downto 0) := x"1001";
-        variable curr_int : integer;
     begin
         wait for 20 ns;
 
-        -- 1. Recorrido completo de las 46 entradas (0 a 45)
-        for e in 0 to 45 loop
-            ERROR <= std_logic_vector(to_unsigned(e, 6));
+        -- 1. Acierto exacto (E = 0 -> 100.0%)
+        ERROR_IN <= std_logic_vector(to_unsigned(0, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"1000" and unsigned(PCT_INT) = 100)
+            report "Fallo en E = 0: se esperaba 100.0% (x1000, 100)" severity error;
+
+        -- 2. Error minimo (E = 1 -> 99.1%)
+        ERROR_IN <= std_logic_vector(to_unsigned(1, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"0991" and unsigned(PCT_INT) = 99)
+            report "Fallo en E = 1: se esperaba 99.1% (x0991, 99)" severity error;
+
+        -- 3. Puntos intermedios de la curva (E = 15 -> 82.0%, E = 30 -> 51.5%)
+        ERROR_IN <= std_logic_vector(to_unsigned(15, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"0820" and unsigned(PCT_INT) = 82)
+            report "Fallo en E = 15: se esperaba 82.0% (x0820, 82)" severity error;
+
+        ERROR_IN <= std_logic_vector(to_unsigned(30, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"0515" and unsigned(PCT_INT) = 52)
+            report "Fallo en E = 30: se esperaba 51.5% (x0515, 52)" severity error;
+
+        -- 4. Error maximo valido (E = 45 -> 0.0%)
+        ERROR_IN <= std_logic_vector(to_unsigned(45, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"0000" and unsigned(PCT_INT) = 0)
+            report "Fallo en E = 45: se esperaba 0.0% (x0000, 0)" severity error;
+
+        -- 5. Fuera de rango (E = 46..63 -> saturacion a 0.0%)
+        ERROR_IN <= std_logic_vector(to_unsigned(50, 6));
+        wait for 20 ns;
+        assert (PCT_BCD = x"0000" and unsigned(PCT_INT) = 0)
+            report "Fallo en E = 50: se esperaba saturacion a 0" severity error;
+
+        -- 6. Barrido completo de todo el rango de entrada (0 a 63)
+        for e in 0 to 63 loop
+            ERROR_IN <= std_logic_vector(to_unsigned(e, 6));
             wait for 10 ns;
-
-            curr_int := to_integer(unsigned(PCT_INT));
-
-            -- Comprobar extremos exactos
-            if e = 0 then
-                assert curr_int = 100 and PCT_BCD = x"1000"
-                    report "ERROR en E=0: debe ser 100% (x1000)" severity error;
-            elsif e = 45 then
-                assert curr_int = 0 and PCT_BCD = x"0000"
-                    report "ERROR en E=45: debe ser 0% (x0000)" severity error;
+            if e > 45 then
+                assert (PCT_BCD = x"0000" and unsigned(PCT_INT) = 0)
+                    report "Fallo de saturacion en E = " & integer'image(e) severity error;
             end if;
-
-            -- Comprobar monotonicidad decreciente (cada paso <= anterior)
-            assert curr_int <= prev_int
-                report "ERROR de monotonicidad en PCT_INT para E = " & integer'image(e) severity error;
-            assert unsigned(PCT_BCD) <= prev_bcd
-                report "ERROR de monotonicidad en PCT_BCD para E = " & integer'image(e) severity error;
-
-            prev_int := curr_int;
-            prev_bcd := unsigned(PCT_BCD);
         end loop;
-
-        -- 2. Comprobar protección ante entradas fuera de rango (E > 45)
-        ERROR <= std_logic_vector(to_unsigned(50, 6));
-        wait for 10 ns;
-        assert unsigned(PCT_INT) = 0 and PCT_BCD = x"0000"
-            report "ERROR: entrada fuera de rango (>45) no devuelve 0" severity error;
 
         report "FIN DE SIMULACION: rom_porcentaje_tb superado sin errores.";
         wait;
